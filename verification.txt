@@ -1,0 +1,36 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+[ThreeWay.Action.neg, ThreeWay.Action.bnd, ThreeWay.Action.bnd, ThreeWay.Action.pos]
+structure ThreeWay.OrderFacts (α : Type) [LE α] [LT α] : Prop
+number of parameters: 3
+fields:
+  ThreeWay.OrderFacts.refl : ∀ (a : α), a ≤ a
+  ThreeWay.OrderFacts.trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c
+  ThreeWay.OrderFacts.below : ∀ (a b : α), a < b ↔ ¬b ≤ a
+constructor:
+  ThreeWay.OrderFacts.mk {α : Type} [LE α] [LT α] (refl : ∀ (a : α), a ≤ a)
+    (trans : ∀ (a b c : α), a ≤ b → b ≤ c → a ≤ c) (below : ∀ (a b : α), a < b ↔ ¬b ≤ a) : OrderFacts α
+def ThreeWay.region : {α : Type} → [inst : LE α] → [inst : LT α] → α → α → α → Action → Prop :=
+fun {α} [LE α] [LT α] L U s x =>
+  match x with
+  | Action.neg => s < L
+  | Action.bnd => L ≤ s ∧ s < U
+  | Action.pos => U ≤ s
+def ThreeWay.route : {α : Type} → [inst : LE α] → [inst : DecidableLE α] → α → α → α → Action :=
+fun {α} [LE α] [DecidableLE α] L U s => if U ≤ s then Action.pos else if L ≤ s then Action.bnd else Action.neg
+ThreeWay.correct {α : Type} [LE α] [LT α] [DecidableLE α] (o : OrderFacts α) (L U s : α) (h : L ≤ U) (a : Action) :
+  region L U s a ↔ route L U s = a
+ThreeWay.exactlyOne {α : Type} [LE α] [LT α] [DecidableLE α] (o : OrderFacts α) (L U s : α) (h : L ≤ U) :
+  ∃ a, region L U s a ∧ ∀ (b : Action), region L U s b → b = a
+ThreeWay.noMiddle {α : Type} [LE α] [LT α] (o : OrderFacts α) (t s : α) : ¬region t t s Action.bnd
+ThreeWay.atUpper {α : Type} [LE α] [LT α] [DecidableLE α] (o : OrderFacts α) (L U : α) : route L U U = Action.pos
+ThreeWay.acceptSubset {α : Type} [LE α] [LT α] [DecidableLE α] (o : OrderFacts α) (L U V s : α) (h : L ≤ U)
+  (inc : U ≤ V) (hv : route L V s = Action.pos) : route L U s = Action.pos
+ThreeWay.integerCase (L U s : Int) (h : L ≤ U) : ∃ a, region L U s a ∧ ∀ (b : Action), region L U s b → b = a
+'ThreeWay.correct' depends on axioms: [propext]
+'ThreeWay.exactlyOne' depends on axioms: [propext]
+'ThreeWay.noMiddle' does not depend on any axioms
+'ThreeWay.atUpper' depends on axioms: [propext]
+'ThreeWay.acceptSubset' depends on axioms: [propext]
+'ThreeWay.integerCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked all six declarations. No unexpected axioms.
+Exit code: 0
